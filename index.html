@@ -97,8 +97,16 @@ kbd{font:12px/19px var(--mono);border:1px solid #2d3544;background:#161d2a;width
 .card{display:flex;flex-direction:column;position:relative;isolation:isolate}
 .card:hover{border-color:#447bd0;box-shadow:0 8px 35px #0252c612}
 .preview{position:relative;width:100%;aspect-ratio:2.04;background-color:#0b1220;background-image:linear-gradient(90deg,#4973ac18 1px,transparent 1px),linear-gradient(#4973ac18 1px,transparent 1px),radial-gradient(ellipse at 60% 90%,#0d244850,transparent);background-size:35px 31px,35px 31px,100% 100%;border-bottom:1px solid #1f2939;overflow:hidden}
-.sketch{width:95%;height:80%;position:absolute;bottom:2%;left:2.5%;transition:transform .35s}
-.card:hover .sketch{transform:scale(1.035)}
+.chart-thumb{width:94%;height:calc(100% - 39px);position:absolute;bottom:7px;left:3%;mix-blend-mode:screen;transition:transform .35s}
+.chart-thumb .dark-chart{filter:contrast(1.19) brightness(1.65)}
+.chart-thumb .candle-chart{filter:contrast(1.24) brightness(1.05)}
+.chart-thumb.portrait{height:calc(100% - 20px);bottom:9px}
+.chart-thumb .paper-chart{filter:invert(1) hue-rotate(180deg) saturate(1.5)}
+.chart-thumb .trace,.chart-thumb .forecast{stroke-linejoin:round;stroke-linecap:round;stroke-width:6.7}
+.chart-thumb .forecast{stroke-width:3;opacity:.78}
+.card:hover .chart-thumb{transform:scale(1.025)}
+.list .chart-thumb{height:calc(100% - 28px);bottom:4px}
+.list .chart-thumb .trace{stroke-width:8}
 .index,.done{position:absolute;top:15px;left:18px;font-size:11px;color:#93accd;letter-spacing:.08em}
 .done{left:auto;right:15px;color:#5be4cd;gap:4px;letter-spacing:0;font-size:12px}
 .caption{padding:21px 48px 23px 22px;flex:1}
@@ -276,7 +284,7 @@ li b{color:white}
  .list .preview{width:30%}
  .list .index{font-size:9px}
  .list .done{top:auto;bottom:2px;font-size:9px}
- .list .sketch{bottom:7%}
+ .list .chart-thumb{height:calc(100% - 42px);bottom:21px}
  .list .caption{padding:15px 25px 15px 13px}
  .list .open{font-size:12px;right:9px}
  .list .caption h3{font-size:16px}
@@ -367,7 +375,7 @@ li b{color:white}
     <div class="founder-art" aria-hidden="true"><div class="symbol"></div></div>
     <div>
       <div class="eyebrow">Founder of AKAI</div>
-      <h1 tabindex="-1">Prajith <span class="gradient">KG</span></h1>
+      <h1 tabindex="-1">Prajith</h1>
       <p>Prajith built AKAI Entry Models to put the chart and the rules for each setup in one place.</p>
       <p>Before a trade, which conditions can you point to on the chart? That question shapes all 13 models. The buy and sell checklists help you spot what’s missing and decide when to wait.</p>
       <a class="btn primary" href="#models">Explore models <span data-icon="right"></span></a>
@@ -1439,33 +1447,54 @@ function heroChart() {
   </svg>`
 }
 
-// Compact sketches of the examples. Opening a card always shows the original PNG.
-const sketches=[
-  ['0,136 44,82 70,106 106,46 136,90 159,58 182,105 218,39 249,86 275,29 299,59 329,34 384,119', [260,26,115,17], [106,46,161,'Sweep'],[329,34,0]],
-  ['0,106 34,47 70,102 100,36 147,111 174,60 214,117 234,84 263,123 295,67 320,91 378,17',[63,99,234,22],[174,60,130,'MSS'],[263,123,1]],
-  ['4,125 44,55 77,91 106,51 131,84 160,44 188,74 220,48 247,75 268,58 292,84 321,25 348,55 381,121',[303,27,37,27],[160,44,166,'BOS'],[333,40,0]],
-  ['0,26 33,60 61,40 89,83 124,65 164,102 217,60 241,93 272,51 294,70 321,40 377,125',[272,41,86,16],[217,60,60,'MSS'],[321,40,0]],
-  ['3,71 44,20 91,83 119,45 182,130 215,88 239,102 272,32 305,89 371,13',[212,83,134,14],[119,45,154,'MSS'],[305,89,1]],
-  ['0,125 43,82 80,110 128,56 182,96 205,75 232,114 270,25 312,61 379,13',[127,53,241,17],[80,110,148,'Sweep'],[312,61,1]],
-  ['2,98 39,56 73,101 99,42 120,61 158,29 193,77 236,55 268,81 305,36 340,97 379,123',[153,23,211,20],[99,42,62,'Wick'],[305,36,0]],
-  ['3,31 60,62 88,40 120,91 175,56 213,124 266,33 314,93 368,13',[100,81,257,17],[175,56,75,'MSS'],[314,93,1]],
-  ['0,127 35,110 58,94 79,104 129,63 153,77 188,25 227,63 253,51 284,90 308,69 327,77 379,17',[132,74,206,19],[30,74,102,'0.5'],[284,90,1]],
-  ['5,125 51,79 85,105 139,28 175,63 203,41 249,93 272,76 306,105 381,16',[71,88,280,23],[139,28,203,'0'],[306,105,1]],
-  ['0,69 41,110 92,28 148,97 181,54 228,90 254,66 291,115 317,50 339,91 377,23',[35,102,317,21],[181,54,137,'MSS'],[339,91,1]],
-  ['0,99 55,46 119,98 175,60 232,126 257,79 301,100 379,43',[45,45,291,59],[55,46,266,'CRT high'],[232,126,1]],
-  ['0,125 50,63 92,94 143,36 175,70 222,31 269,67 300,39 327,81 375,15',[301,72,64,13],[175,70,145,'IDM'],[327,81,1]]
+// Each viewport frames the plot in the original PNG's pixel coordinates.
+// Trace fine strokes at the same coordinates so downsampling doesn't erase them.
+const plotFrames = [
+  {box:[280,224,1009,548],
+   path:'M300 750L425 312 504 664 640 309 720 569 743 265 834 626 925 278 938 293 M922 291L938 293 939 279',
+   zones:[[743,261,523,48]], projection:'M938 293L1062 557'},
+  {box:[180,154,1198,546],
+   path:'M204 673L269 453 382 643 431 333 544 634 625 262 803 610 869 181 1030 583 1047 550 M1034 554L1047 550 1050 564',
+   zones:[[382,599,745,53],[544,572,389,66],[803,555,454,64]], projection:'M1047 550L1176 242'},
+  {box:[65,184,1250,570],
+   path:'M92 730L180 500 229 648 279 387 341 558 379 330 440 522 456 288 493 453 518 250 543 411 M531 402L543 411 551 399',
+   zones:[[480,209,125,274]], labels:[[940,312,'IBOS',29]],projection:'M1172 263L1199 354'},
+  {box:[84,181,1250,494],
+   path:'M114 214L245 435 310 333 405 454 442 353 611 533 639 413 751 540 770 427 929 643 958 478 1088 643 1127 424 1146 445 M1131 444L1146 445 1146 431',
+   labels:[[1037,480,'IMS-LQ',29]],projection:'M1146 445L1302 642'},
+  {box:[120,28,1750,845],size:[1920,886],light:true},
+  {box:[126,54,1284,710],
+   path:'M149 736L220 589 316 672 387 505 482 590 541 438 661 515 707 386 885 548 956 218 1122 407 1206 208 M1193 213L1206 208 1211 221',
+   zones:[[695,375,534,34]],labels:[[755,515,'IMS',37]]},
+  {box:[0,39,979,469],size:[1113,508],light:true},
+  {box:[0,9,1060,731],size:[1270,749]},
+  {box:[195,50,1180,712],labels:[[308,183,'0',32],[308,449,'0.5',32],[308,512,'0.618',32],[308,716,'1',32]]},
+  {box:[15,23,770,595],size:[807,639]},
+  {box:[10,112,1345,617],
+   path:'M10 537L101 677 396 148 649 580 754 299 890 522 944 396 1114 647 1157 331 M1145 339L1157 331 1166 343',
+   zones:[[84,630,1160,63],[1103,627,210,29]],labels:[[1046,400,'IMS',36],[856,584,'$$$',36]],
+   projectedPath:'M1157 331L1212 626 1256 267 M1245 275L1256 267 1265 278'},
+  {box:[10,17,814,631],size:[836,664]},
+  {box:[11,136,1390,596],
+   path:'M14 700L239 293 408 545 589 178 743 468 802 262 936 492 948 457 M936 462L948 457 954 469',
+   labels:[[386,293,'BOS',38],[1030,178,'HIGH',38],[833,464,'IDM',33],[845,545,'LOW',38]],
+   projection:'M948 457L1061 231'}
 ]
-function sketch(i){
-  const [points,[x,y,w,h],[a,b,c,label],[tx,ty,long]]=sketches[i]
-  const start=long?ty-55:ty-16
-  return `<svg class="sketch" viewBox="0 0 380 146" aria-hidden="true" fill="none">
-    <defs><linearGradient id="p${i}"><stop stop-color="#2765f3"/><stop offset="1" stop-color="#45e4ff"/></linearGradient></defs>
-    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#2266ff" fill-opacity=".18" stroke="#408cff" stroke-opacity=".76"/>
-    <rect x="${tx}" y="${start}" width="48" height="71" fill="#25d4ab" fill-opacity=".14"/>
-    <rect x="${tx}" y="${long?ty:ty-16}" width="48" height="16" fill="#88263f" fill-opacity=".75"/>
-    <path d="M${a} ${b}h${c}" stroke="#8898b8" stroke-dasharray="3 3"/>
-    <text x="${a+c/2}" y="${b-6}" fill="#c3d0e8" font-size="10" text-anchor="middle">${label}</text>
-    <polyline points="${points}" stroke="url(#p${i})" stroke-width="1.8" stroke-linejoin="round"/>
+
+function chartThumbnail(i){
+  const {box,size=[1494,887],light,path,zones=[],labels=[],projection,projectedPath}=plotFrames[i]
+  const [,,w,h]=box
+  const guide=(d,color,dash='')=>d?`<path d="${d}" stroke="${color}" stroke-dasharray="${dash||'none'}" class="${color==='white'?'forecast':'trace'}"/>`:''
+  return `<svg class="chart-thumb${w/h<1.35?' portrait':''}" viewBox="0 0 ${w} ${h}" aria-hidden="true" fill="none">
+    <defs><linearGradient id="line${i}"><stop stop-color="#357dff"/><stop offset="1" stop-color="#5cdeff"/></linearGradient></defs>
+    <svg width="${w}" height="${h}" viewBox="${box.join(' ')}" overflow="hidden">
+      <image data-chart="${i}" class="${light?'paper-chart':path?'dark-chart':'candle-chart'}" width="${size[0]}" height="${size[1]}"/>
+      ${zones.map(([x,y,width,height])=>`<rect x="${x}" y="${y}" width="${width}" height="${height}" stroke="#d459ed" stroke-width="3.5"/>`).join('')}
+      ${guide(path,'url(#line'+i+')')}
+      ${guide(projectedPath,'#53d6ff','20 18')}
+      ${guide(projection,'white','10 13')}
+      ${labels.map(([x,y,label,font])=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${font}" fill="#dcecff" stroke="#070d18" stroke-width="10" paint-order="stroke">${label}</text>`).join('')}
+    </svg>
   </svg>`
 }
 
@@ -1532,7 +1561,7 @@ function renderCards(){
     if(group!==groups[0] && group!==m.category && !(group==='Studied' && studied(i)))return
     if(q && !normalize([m.title,m.sub,m.category,m.slug].join(' ')).includes(q))return
     cards.push(`<a class="card" href="${href(i)}">
-      <div class="preview">${sketch(i)}<div class="index">MODEL ${pad(i)}</div>
+      <div class="preview">${chartThumbnail(i)}<div class="index">MODEL ${pad(i)}</div>
       ${studied(i)?'<span class="done">'+icon('check')+' Studied</span>':''}</div>
       <div class="caption">
         <div class="category">${m.category}</div>
@@ -1540,6 +1569,7 @@ function renderCards(){
       </div><span class="open">${icon('open')}</span></a>`)
   })
   $('cards').innerHTML=cards.join('')
+  all('#cards image[data-chart]').forEach(img=>img.setAttribute('href',modelImage(Number(img.dataset.chart))))
   $('count').textContent=cards.length
   $('count').setAttribute('aria-label',cards.length+(cards.length===1?' model':' models'))
   $('empty').hidden=cards.length>0
